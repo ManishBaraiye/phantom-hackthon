@@ -1,0 +1,1 @@
+{"users":{"demo@uni":{"password":"$2b$10$VioABIZD75d2ltm722ot0u5ewc5FCm6E8CN.FnL6Xms5eH0a1k/jK","academic":[{"id":"1","name":"Math 101","credits":3,"grade":3.7},{"id":"2","name":"Physics","credits":4,"grade":3.2}],"cocurricular":[{"id":"1","name":"Debate Club","hours":25,"achievement":"Best Speaker"},{"id":"2","name":"Sports","hours":40,"achievement":""}]}}}

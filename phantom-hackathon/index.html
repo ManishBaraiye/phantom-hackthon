@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 UniTrack — Academic Record System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Confirm modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-box">
+            <i class="fas fa-exclamation-triangle modal-icon"></i>
+            <h3 id="modalTitle">Are you sure?</h3>
+            <p id="modalMsg">This action cannot be undone.</p>
+            <div class="modal-btns">
+                <button id="modalCancel" class="btn-cancel">Cancel</button>
+                <button id="modalConfirm" class="btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-brand">
+                <div class="logo-wrap">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1>UniTrack</h1>
+                    <p class="tagline">Professional Academic Record System</p>
+                </div>
+            </div>
+
+            <div id="auth-section" class="auth-section">
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="studentId" placeholder="UGF ID / Email">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="passwordInput" placeholder="Password">
+                </div>
+                <div class="auth-btns">
+                    <button id="loginBtn" class="btn-primary"><i class="fas fa-sign-in-alt"></i> Login</button>
+                    <button id="registerBtn" class="btn-outline"><i class="fas fa-user-plus"></i> Register</button>
+                </div>
+            </div>
+
+            <div id="user-section" class="user-section" style="display:none;">
+                <div class="user-badge">
+                    <div class="avatar" id="avatarIcon">D</div>
+                    <span id="welcomeUser">Welcome!</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+            </button>
+            <button class="tab-btn" data-tab="academic">
+                <i class="fas fa-book"></i> <span>Academic</span>
+            </button>
+            <button class="tab-btn" data-tab="cocurricular">
+                <i class="fas fa-trophy"></i> <span>Activities</span>
+            </button>
+            <button class="tab-btn" data-tab="search">
+                <i class="fas fa-search"></i> <span>Search</span>
+            </button>
+            <!-- NEW TAB -->
+            <button class="tab-btn" data-tab="profile">
+                <i class="fas fa-user-circle"></i> <span>Profile</span>
+            </button>
+        </nav>
+
+        <main>
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="tab-content active">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-pie"></i> Dashboard</h2>
+                    <span class="section-subtitle">Your academic snapshot</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" id="card-courses">
+                        <div class="stat-top">
+                            <div class="stat-icon-wrap blue"><i class="fas fa-book-open"></i></div>
+                            <span class="stat-badge">Courses</span>
+                        </div>
+                        <span id="totalCourses" class="stat-number">0</span>
+                        <p class="stat-label">Total Enrolled</p>
+                    </div>
+                    <div class="stat-card gpa-card" id="card-gpa">
+                        <div class="stat-top">
+                            <div class="stat-icon-wrap green"><i class="fas fa-chart-line"></i></div>
+                            <span class="stat-badge gpa-badge">GPA</span>
+                        </div>
+                        <span id="gpa" class="stat-number">0.00</span>
+                        <p class="stat-label">Cumulative GPA</p>
+                        <div class="gpa-bar-wrap">
+                            <div class="gpa-bar" id="gpaBar"></div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="card-acts">
+                        <div class="stat-top">
+                            <div class="stat-icon-wrap orange"><i class="fas fa-users"></i></div>
+                            <span class="stat-badge">Activities</span>
+                        </div>
+                        <span id="totalActivities" class="stat-number">0</span>
+                        <p class="stat-label">Co-Curricular</p>
+                    </div>
+                    <div class="stat-card" id="card-hours">
+                        <div class="stat-top">
+                            <div class="stat-icon-wrap purple"><i class="fas fa-clock"></i></div>
+                            <span class="stat-badge">Hours</span>
+                        </div>
+                        <span id="totalHours" class="stat-number">0</span>
+                        <p class="stat-label">Total Invested</p>
+                    </div>
+                </div>
+
+                <!-- NEW: GPA Trend message -->
+                <div class="gpa-insight" id="gpaInsight"></div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Overview</h3>
+                        <canvas id="chartCanvas"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Grade Distribution</h3>
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="export-buttons">
+                    <button id="exportPdf" class="btn-export"><i class="fas fa-file-pdf"></i> Export PDF Report</button>
+                    <button id="exportCsv" class="btn-export"><i class="fas fa-file-csv"></i> Export CSV</button>
+                    <!-- NEW: Print -->
+                    <button id="printBtn" class="btn-export"><i class="fas fa-print"></i> Print</button>
+                </div>
+            </section>
+
+            <!-- ACADEMIC -->
+            <section id="academic" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-clipboard-list"></i> Academic Records</h2>
+                    <span class="section-subtitle">Track your courses & grades</span>
+                </div>
+
+                <form id="academicForm" class="modern-form">
+                    <div class="input-group">
+                        <i class="fas fa-book input-icon"></i>
+                        <input type="text" id="courseName" placeholder="Course Name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-coins input-icon"></i>
+                        <input type="number" id="credits" placeholder="Credits" min="1" max="5" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-star input-icon"></i>
+                        <input type="number" id="grade" placeholder="Grade (0-4.0)" step="0.1" min="0" max="4.0" required>
+                    </div>
+                    <!-- NEW: Semester field -->
+                    <div class="input-group">
+                        <i class="fas fa-calendar input-icon"></i>
+                        <select id="semester" class="styled-select">
+                            <option value="">Semester</option>
+                            <option>Sem 1</option><option>Sem 2</option>
+                            <option>Sem 3</option><option>Sem 4</option>
+                            <option>Sem 5</option><option>Sem 6</option>
+                            <option>Sem 7</option><option>Sem 8</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-add"><i class="fas fa-plus"></i> Add Course</button>
+                </form>
+
+                <!-- NEW: filter bar -->
+                <div class="table-toolbar">
+                    <input type="text" id="academicFilter" placeholder="🔍 Filter courses..." class="filter-input">
+                    <select id="semesterFilter" class="filter-select">
+                        <option value="">All Semesters</option>
+                        <option>Sem 1</option><option>Sem 2</option>
+                        <option>Sem 3</option><option>Sem 4</option>
+                        <option>Sem 5</option><option>Sem 6</option>
+                        <option>Sem 7</option><option>Sem 8</option>
+                    </select>
+                    <span id="academicCount" class="record-count">0 records</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="academicTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Course</th>
+                                <th>Semester</th>
+                                <th>Credits</th>
+                                <th>Grade</th>
+                                <th>Points</th>
+                                <th>Letter</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="academicEmpty" style="display:none;">
+                    <i class="fas fa-book-open"></i>
+                    <p>No courses yet. Add your first course above!</p>
+                </div>
+            </section>
+
+            <!-- CO-CURRICULAR -->
+            <section id="cocurricular" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-trophy"></i> Co-Curricular Activities</h2>
+                    <span class="section-subtitle">Track clubs, sports & achievements</span>
+                </div>
+
+                <form id="cocurricularForm" class="modern-form">
+                    <div class="input-group">
+                        <i class="fas fa-star input-icon"></i>
+                        <input type="text" id="activityName" placeholder="Activity / Club" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-clock input-icon"></i>
+                        <input type="number" id="hours" placeholder="Hours" min="0" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-medal input-icon"></i>
+                        <input type="text" id="achievement" placeholder="Achievement / Award">
+                    </div>
+                    <!-- NEW: Category -->
+                    <div class="input-group">
+                        <i class="fas fa-tag input-icon"></i>
+                        <select id="activityCategory" class="styled-select">
+                            <option value="Other">Category</option>
+                            <option>Sports</option><option>Arts</option>
+                            <option>Technical</option><option>Social</option>
+                            <option>Leadership</option><option>Other</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-add"><i class="fas fa-plus"></i> Add Activity</button>
+                </form>
+
+                <div class="table-toolbar">
+                    <input type="text" id="activityFilter" placeholder="🔍 Filter activities..." class="filter-input">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option>Sports</option><option>Arts</option>
+                        <option>Technical</option><option>Social</option>
+                        <option>Leadership</option><option>Other</option>
+                    </select>
+                    <span id="activityCount" class="record-count">0 records</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="cocurricularTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Activity</th>
+                                <th>Category</th>
+                                <th>Hours</th>
+                                <th>Achievement</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="empty-state" id="activityEmpty" style="display:none;">
+                    <i class="fas fa-trophy"></i>
+                    <p>No activities yet. Start tracking your achievements!</p>
+                </div>
+            </section>
+
+            <!-- SEARCH -->
+            <section id="search" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-magnifying-glass"></i> Search Records</h2>
+                    <span class="section-subtitle">Find anything instantly</span>
+                </div>
+                <div class="search-container">
+                    <div class="search-wrap">
+                        <i class="fas fa-search search-icon-big"></i>
+                        <input type="text" id="searchInput" placeholder="Search courses, activities, achievements...">
+                        <button id="clearSearch" class="clear-btn" style="display:none;"><i class="fas fa-times"></i></button>
+                    </div>
+                    <select id="searchType" class="filter-select">
+                        <option value="all">All Records</option>
+                        <option value="academic">Academic Only</option>
+                        <option value="cocurricular">Activities Only</option>
+                    </select>
+                </div>
+                <div id="searchStats" class="search-stats"></div>
+                <div id="searchResults"></div>
+            </section>
+
+            <!-- NEW: PROFILE TAB -->
+            <section id="profile" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-circle"></i> Student Profile</h2>
+                    <span class="section-subtitle">Your personal information</span>
+                </div>
+                <div class="profile-layout">
+                    <div class="profile-card">
+                        <div class="profile-avatar" id="profileAvatar">D</div>
+                        <h3 id="profileName">demo@uni</h3>
+                        <p class="profile-role">University Student</p>
+                        <div class="profile-stats">
+                            <div><span id="p-courses">0</span><label>Courses</label></div>
+                            <div><span id="p-gpa">0.00</span><label>GPA</label></div>
+                            <div><span id="p-acts">0</span><label>Activities</label></div>
+                        </div>
+                    </div>
+                    <div class="profile-form-card">
+                        <h3><i class="fas fa-edit"></i> Edit Profile</h3>
+                        <form id="profileForm" class="modern-form" style="margin-top:20px;">
+                            <div class="input-group">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" id="profileFullName" placeholder="Full Name">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-id-card input-icon"></i>
+                                <input type="text" id="profileRollNo" placeholder="Roll Number">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-university input-icon"></i>
+                                <input type="text" id="profileDept" placeholder="Department">
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-calendar input-icon"></i>
+                                <input type="text" id="profileYear" placeholder="Year of Study (e.g. 2nd Year)">
+                            </div>
+                            <button type="submit" class="btn-add"><i class="fas fa-save"></i> Save Profile</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="achievements-section">
+                    <h3><i class="fas fa-medal"></i> Achievement Badges</h3>
+                    <div id="badgesGrid" class="badges-grid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
